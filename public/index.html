@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Boletas - Conciertos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Ventana 1: Login -->
+    <div id="pestana-login" class="pantalla activa">
+        <div class="caja-login-split">
+            <div class="columna-imagen">
+                <img id="login-img" src="img/login0.png" alt="Conciertos en Vivo">
+                <div class="columna-imagen-texto">
+                    <span class="badge-evento">CALI EN VIVO</span>
+                    <h2>CONCIERTOS EN VIVO</h2>
+                    <div class="linea-acento"></div>
+                    <p>Gestión de Venta de Boletas</p>
+                </div>
+            </div>
+
+            <div class="columna-form">
+                <h2>INICIO DE SESIÓN</h2>
+                <input type="text" id="usuario" placeholder="Usuario" maxlength="30"
+                    oninput="validarSoloTexto(this, 30)">
+                <input type="password" id="password" placeholder="Contraseña">
+                <button type="button" onclick="ingresar()">INGRESAR</button>
+                <p id="msj-error-login" class="mensaje-error"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana 2: Panel principal con tamaño fijo y menú lateral -->
+    <div id="panel-principal" class="pantalla oculta">
+        <div class="layout-panel">
+
+            <!-- Columna izquierda: Módulos en vertical -->
+            <aside class="barra-lateral">
+                <h2 class="titulo-modulos">Módulos</h2>
+                <nav class="menu-navegacion">
+                    <button id="btn-tab-eventos" type="button" class="btn-tab activo"
+                        onclick="cambiarPestana('eventos', this)">Eventos</button>
+                    <button id="btn-tab-compra" type="button" class="btn-tab"
+                        onclick="cambiarPestana('compra', this)">Compra</button>
+                    <button id="btn-tab-cerrar" type="button" class="btn-tab btn-salir" onclick="cerrarSesion()">Cerrar
+                        sesión</button>
+                </nav>
+            </aside>
+
+            <!-- Columna derecha: Encabezado y contenido -->
+            <div class="area-derecha">
+                <header class="encabezado">
+                    <h1>Gestión de Boletas - Conciertos</h1>
+                </header>
+
+                <main class="contenido-panel">
+
+                    <!-- Pestaña 1: Eventos (Carrusel automático de 3 conciertos) -->
+                    <section id="modulo-eventos" class="seccion-tab activa">
+                        <h2>Próximos Conciertos</h2>
+                        <div class="tarjeta">
+                            <div class="carrusel-contenedor">
+                                <button type="button" class="btn-carrusel"
+                                    onclick="moverCarruselManual(-1)">&#10094;</button>
+                                <div class="carrusel-slide">
+                                    <img id="carrusel-img" src="" alt="Concierto">
+                                    <div class="carrusel-info">
+                                        <h3 id="carrusel-titulo"></h3>
+                                        <p id="carrusel-fecha"></p>
+                                        <p id="carrusel-precio" class="resaltado"></p>
+                                        <p id="carrusel-aforo" class="nota-info"></p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-carrusel"
+                                    onclick="moverCarruselManual(1)">&#10095;</button>
+                            </div>
+                            <div id="carrusel-indicadores" class="carrusel-indicadores"></div>
+                        </div>
+                    </section>
+
+                    <!-- Pestaña 2: Compra -->
+                    <section id="modulo-compra" class="seccion-tab oculta">
+                        <h2>Registro de Compra de Boletas</h2>
+                        <div class="tarjeta">
+                            <label for="cedula-cliente">Cédula del Cliente (máx. 3 boletas por cédula)</label>
+                            <input type="text" id="cedula-cliente" placeholder="Número de cédula" maxlength="12"
+                                oninput="validarSoloNumerosEnteros(this, 12); actualizarEstadoCedula()">
+                            <p id="info-limite-cedula" class="nota-info">Boletas disponibles para esta cédula: 3</p>
+
+                            <label for="primer-nombre">Primer Nombre</label>
+                            <input type="text" id="primer-nombre" placeholder="Primer nombre" maxlength="25"
+                                oninput="validarSoloTexto(this, 25)">
+
+                            <label for="primer-apellido">Primer Apellido</label>
+                            <input type="text" id="primer-apellido" placeholder="Primer apellido" maxlength="25"
+                                oninput="validarSoloTexto(this, 25)">
+
+                            <label for="evento-seleccionado">Seleccionar Evento</label>
+                            <select id="evento-seleccionado" onchange="actualizarDisponibilidadEvento()">
+                                <option value="">-- Seleccione un concierto --</option>
+                            </select>
+                            <p id="info-aforo-evento" class="nota-info">Seleccione un evento para ver su aforo
+                                disponible.</p>
+
+                            <label for="cantidad-boletas">Cantidad de Boletas (0 a 3 por cédula)</label>
+                            <input type="text" id="cantidad-boletas" placeholder="0 a 3" maxlength="1" value="0"
+                                oninput="validarCantidadCeroATres(this); actualizarResumenTemporal()">
+                            <button type="button" onclick="cancelarCantidad()">Dejar en 0 (Cancelar carrito)</button>
+
+                            <button type="button" onclick="registrarDatosCompra()">Registrar Datos</button>
+                            <p id="msj-error-compra" class="mensaje-error"></p>
+
+                            <!-- Habilitado al terminar el registro -->
+                            <div id="bloque-pago" class="bloque-pago oculta">
+                                <h3>Seleccionar Método de Pago</h3>
+                                <label for="metodo-pago">Medio de pago</label>
+                                <select id="metodo-pago">
+                                    <option value="">-- Seleccione una opción --</option>
+                                    <option value="Tarjeta débito">Tarjeta débito</option>
+                                    <option value="Tarjeta crédito">Tarjeta crédito</option>
+                                    <option value="Punto de venta en físico">Punto de venta en físico</option>
+                                </select>
+                                <button type="button" onclick="confirmarCompra()">Confirmar Compra</button>
+                            </div>
+                        </div>
+
+                        <!-- Área única con marco blanco donde pasa toda la factura/información de la compra -->
+                        <div id="area-factura" class="tarjeta area-compras" style="background-color: #ffffff;">
+                            <h3>Factura / Detalle de Compra</h3>
+                            <div id="contenido-factura">
+                                <p class="nota-info">Aún no se ha generado ninguna factura en esta sesión.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
